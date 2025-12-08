@@ -28,7 +28,7 @@ subpro.o: r_precision.mod param.mod subpro.f95
 inexactlmbm.o: r_precision.mod param.mod initializat.mod exe_time.mod obj_fun.mod subpro.mod inexactlmbm.f95
 	$(FF) -c inexactlmbm.f95
 
-runinexactlmbm.o: r_precision.mod initializat.mod exe_time.mod lmbm_mod.mod problem_data.mod runinexactlmbm.f95
+runinexactlmbm.o: r_precision.mod initializat.mod exe_time.mod inexactlmbm_mod.mod problem_data.mod runinexactlmbm.f95
 	$(FF) -c runinexactlmbm.f95
 
 runInexactLMBM: $(OBJ)
