@@ -1,7 +1,12 @@
-# InexactLMBM - Limited Memory Bundle Method with Inexact Subgradients and Function Values (version 0.1)
+# InexactLMBM - A Limited Memory Bundle Method for Nonsmooth Optimization with Inexact Information
 
-__InexactLMBM__ is an inexact limited memory bundle method for general, possible nonconvex, nonsmooth (nondifferentiable) large-scale minimization with inexact subgradients and function values. 
+__InexactLMBM__ is a robust optimization algorithm designed for solving challenging large-scale nonsmooth optimization problems, where exact function values and subgradient information are unavailable or prohibitively expensive to compute. This method extends the powerful 
+[limited memory bundle method (LMBM)](https://napsu.karmitsa.fi/lmbm/) to handle:
 
+* __Nonsmooth functions:__ Works with nondifferentiable objective functions;
+* __Nonconvex problems:__ No convexity assumptions required;
+* __Large-scale optimization:__ Efficient for problems with many variables;
+* __Inexact information:__ Tolerates noise in function values and subgradients.
 
 ## Files included
 
