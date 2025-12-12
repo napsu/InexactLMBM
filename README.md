@@ -41,7 +41,7 @@ To use the software
 
 1) modify runinexactlmbm.f95, initialization.f95 and objfun.f95 as needed.
 2) Run Makefile (by typing "make").
-3) Finally, just type ".\runinexactlmbm".
+3) Finally, just type "./runinexactlmbm".
 
 The algorithm returns a txt-file with ... 
 
