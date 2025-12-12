@@ -4,31 +4,34 @@
 !*                                                                       *
 !*************************************************************************
 
-MODULE initializat  ! Initialization of parameters and x InexactLMBM
+MODULE initializat  ! Initialization of parameters and x for InexactLMBM
 
   USE r_precision, ONLY : prec  ! Precision for reals.
   IMPLICIT NONE
 
 ! Parameters 
   INTEGER, PARAMETER :: &
-    n      =    1000, &      ! Number of the variables.
-    na     =    100, &        ! Size of the bundle na >= 2. HIHU tämän muuttaminen saattaa auttaa, eikä siellä lasketa uusia arvoja.
+    n      =    1000, &     ! Number of the variables.
+    na     =    100, &      ! Size of the bundle na >= 2.
+                            ! Note that the aggregation procedure needs only three elements 
+                            ! (two in the bundle). The larger bundle is only used for step 
+                            ! size selection
     mcu    =    15, &       ! Upper limit for maximum number of stored corrections, mcu >= 3.
     mcinit =    7, &        ! Initial maximum number of stored corrections, mcu >= mcinit >= 3.
                             ! If mcinit <= 0, the default value mcinit = 3 will be used. 
                             ! However, the value mcinit = 7 is recommented.
-    inma    = 1, &          ! Selection of line search method:
-                            !   inma = 0, Armijo line search,
-                            !   inma = 1, nonmonotone Armijo line search.
-                            !   inma = 2, weak Wolfe line search.
-                            !   inma = 3, nonmonotone  weak Wolfe line search.
+    inma   = 1, &           ! Selection of line search method:
+                            !   inma = 0, No line search,
+                            !   inma = 1, Nonmonotone point selection (default).
+                            !   inma = 2, Weak Wolfe line search (not needed with inexactLMBM).
+                            !   inma = 3, Nonmonotone weak Wolfe line search (not needed with 
+                            !             inexactLMBM).
     mnma    = 10, &         ! Maximum number of function values used in nonmonotone line search.
     maxnin  = 0             ! Maximum number of interpolations, maxnin >= 0.
-                            ! The value maxnin = 2-20 is recommented with inma=0,
-                            ! maxnin >= 20 with inma=1 and 3, and maxnin =200 with inma=2.
+                            ! maxnin == 0 with inma = 0 and inma = 1.
                             ! For example:
-                            !   inma = 0, maxin = 20.
-                            !   inma = 1, mnma = 20, maxin = 30.
+                            !   inma = 0, maxnin = 0.
+                            !   inma = 1, mnma = 10, maxin = 0.
                             !   inma = 2, maxnin = 200.
                             !   inma = 3, mnma=10, maxnin = 20.
 
@@ -47,20 +50,19 @@ MODULE initializat  ! Initialization of parameters and x InexactLMBM
     tolg  = 1.0E-5_prec, &  ! Tolerance for the first termination criterion (default = 1.0E-6).
     tolg2 = 1.0E-3_prec, &  ! Tolerance for the second termination criterion (default = tolg).
     !tolg2 = 1.0E-5_prec, &  ! Tolerance for the second termination criterion (default = tolg).
-!    eta   =    1.0E-4_prec, &  ! Distance measure parameter, eta >= 0. 
+    !eta   =    1.0E-4_prec, &  ! Distance measure parameter, eta >= 0. 
                             !   - If eta < 0  the default value 0.5 will be used. 
     eta   =    2.0_prec, &  ! Distance measure parameter, eta >= 0. 
                             !   - If eta < 0  the default value 0.5 will be used. 
     epsl  =    0.240_prec, &  ! Line search parameter, 0 < epsl < 0.25 (default = 1.0E-4.
-!    xmax  =    1.0_prec     ! Maximum stepsize, 1 < XMAX (default = 1.5).
     !epsl  =    0.0_prec, &  ! Line search parameter, 0 < epsl < 0.25 (default = 1.0E-4.
     xmax  =    0.0_prec     ! Maximum stepsize, 1 < XMAX (default = 1.5).
 
 
 ! Integer parameters (if value <= 0 the default value of the parameter will be used).
   INTEGER, SAVE :: &
-    mit    = 5000, &       ! Maximun number of iterations (default = 10000).
-    mfe    = 50000, &      ! Maximun number of function evaluations (default = n*mit).
+    mit    = 5000, &        ! Maximun number of iterations (default = 10000).
+    mfe    = 50000, &       ! Maximun number of function evaluations (default = n*mit).
     mtesf  =      0, &      ! Maximum number of iterations with changes of
                             ! function values smaller than tolf (default = 10).
     iprint =      1, &      ! Printout specification:
@@ -88,29 +90,28 @@ MODULE initializat  ! Initialization of parameters and x InexactLMBM
 
 CONTAINS
 
-    SUBROUTINE defaults()  ! Default values for parameters.
+  SUBROUTINE defaults()  ! Default values for parameters.
 
-        USE param, ONLY: small, large, zero, one, half
-        IMPLICIT NONE
+    USE param, ONLY: small, large, zero, one, half
+    IMPLICIT NONE
 
-        IF (iprint < -1) iprint  = 1               ! Printout specification.
-        !IF (mc    <= 0) mc       = 3               ! Initial maximum number of corrections.
-        IF (mit   <= 0) mit      = 500             ! Maximum number of iterations.
-        IF (mfe   <= 0) mfe      = n*mit           ! Maximum number of function evaluations.
-        IF (tolf  <= zero) tolf  = 1.0E-08_prec    ! Tolerance for change of function values.
-        IF (tolf2 == zero) tolf2 = 1.0E+04_prec    ! Second tolerance for change of function values.
-        IF (tolb  == zero) tolb  = -large + small  ! Tolerance for the function value.
-        IF (tolg  <= zero) tolg  = 1.0E-05_prec    ! Tolerance for the termination criterion.
-        IF (tolg2  <= zero) tolg  = 1.0E-03_prec   ! Tolerance for the second termination criterion.
-        IF (xmax  <= zero) xmax  = 1.5_prec        ! Maximum stepsize.
-        IF (eta   <  zero) eta   = half            ! Distance measure parameter
-        IF (epsl  <= zero) epsl  = 1.0E-04_prec    ! Line search parameter,
-        IF (mtesf <= 0) mtesf    = 10              ! Maximum number of iterations with changes
-                                                   ! of function values smaller than tolf.
-        IF (iscale > 6 .OR. iscale < 0) iscale = 0 ! Selection of the scaling.
+    IF (iprint < -1) iprint  = 1               ! Printout specification.
+    IF (mit   <= 0) mit      = 500             ! Maximum number of iterations.
+    IF (mfe   <= 0) mfe      = n*mit           ! Maximum number of function evaluations.
+    IF (tolf  <= zero) tolf  = 1.0E-08_prec    ! Tolerance for change of function values.
+    IF (tolf2 == zero) tolf2 = 1.0E+04_prec    ! Second tolerance for change of function values.
+    IF (tolb  == zero) tolb  = -large + small  ! Tolerance for the function value.
+    IF (tolg  <= zero) tolg  = 1.0E-05_prec    ! Tolerance for the termination criterion.
+    IF (tolg2  <= zero) tolg = 1.0E-03_prec    ! Tolerance for the second termination criterion.
+    IF (xmax  <= zero) xmax  = 1.5_prec        ! Maximum stepsize.
+    IF (eta   <  zero) eta   = half            ! Distance measure parameter
+    IF (epsl  <= zero) epsl  = 1.0E-04_prec    ! Line search parameter,
+    IF (mtesf <= 0) mtesf    = 10              ! Maximum number of iterations with changes
+                                               ! of function values smaller than tolf.
+    IF (iscale > 6 .OR. iscale < 0) iscale = 0 ! Selection of the scaling.
 
 
-    END SUBROUTINE defaults
+  END SUBROUTINE defaults
 
   SUBROUTINE init_x()  ! User supplied subroutine for initialization of vector x(n).
                        ! Use your own initialization here. Now, large-scale test problems in tnsunc.
