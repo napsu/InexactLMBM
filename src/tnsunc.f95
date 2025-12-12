@@ -22,7 +22,7 @@
 !*
 !*     * References*
 !*
-!*     Haarala M., Miettinen K. and Mäkelä M.M.: New Limited Memory
+!*     Haarala M., Miettinen K. and Mï¿½kelï¿½ M.M.: New Limited Memory
 !*     Bundle Method for Large-Scale Nonsmooth Optimization, Optimization
 !*     Methods and Software, Vol. 19, No. 6, 2004, 673-692.
 !*
@@ -421,7 +421,7 @@ CONTAINS
 
 !   Local Arguments
     INTEGER :: i,j
-    REAL(KIND=prec), PARAMETER :: zero=0.0, one=1.0, two=2.0
+    REAL(KIND=prec), PARAMETER :: zero=0.0, one=1.0, two=2.0, max_result=1.0E+4
     REAL(KIND=prec) :: y,z,v,w,u
 
 !   Intrinsic Functions
@@ -504,7 +504,7 @@ CONTAINS
           g = zero
           g(hit) = f_sign/(ABS(x(hit))+one)
        END IF
-      
+    
     CASE (7)  ! Nonsmooth generalization of Brown function 2 (nonconvex)
        g(1)=zero
        DO i=1,n-1
@@ -520,6 +520,10 @@ CONTAINS
              g(i) = g(i)+w*y**(w-one)+two*x(i)*u*z**v
           END IF
 
+          ! Safeguard added 8.12.2026
+          IF (g(i) /= g(i) .OR. ABS(g(i)) > max_result) &
+          g(i) = SIGN(max_result, g(i))
+       
           u = zero
           IF (x(i+1) == zero) THEN
              g(i+1) = zero
@@ -530,8 +534,14 @@ CONTAINS
              IF (y > u) u = LOG(y)
              g(i+1)=v*z**(v-one)+two*x(i+1)*u*y**w
           END IF
-       END DO
-      
+          ! Check for NaN or infinity and recover
+          ! Safeguard added 8.12.2026
+          IF (g(i+1) /= g(i+1) .OR. ABS(g(i+1)) > max_result) &
+          g(i+1) = SIGN(max_result, g(i+1))
+          END DO
+          IF (g(1) /= g(1) .OR. ABS(g(1)) > max_result) &
+          g(1) = SIGN(max_result, g(1))
+          
     CASE (8)  ! Chained mifflin 2 (nonconvex)
        g(1)=zero
        DO i=1,n-1

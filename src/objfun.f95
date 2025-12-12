@@ -92,6 +92,7 @@ CONTAINS
 ! Subgradient evaluation (give your function here).
 
     CALL subgra(n,x,g)        ! Only the subgradient
+    
     IF (next < 1) iterm = -3  ! Error checking. 
       
   END SUBROUTINE myg

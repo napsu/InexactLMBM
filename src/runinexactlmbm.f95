@@ -103,7 +103,7 @@ PROGRAM runinexactlmbm
   INTEGER :: j
   REAL :: start,fini 
       
-  DO j=1,10  ! Loop for large-scale nonsmooth test problems in tnsunc 
+     DO j=1,10  ! Loop for large-scale nonsmooth test problems in tnsunc 
              ! (remove this if you use your own problem).
 
      next=j  ! Number of the test problem in tnsunc 
@@ -123,7 +123,7 @@ PROGRAM runinexactlmbm
      CALL getime(start)
      
 ! Solution
-     
+     PRINT*,'next    = ',next     
      CALL inexactlmbm(mc,f,iout(1),iout(2),iout(3),iout(4),start)
 
 ! CPU-time
