@@ -60,7 +60,7 @@ CONTAINS
 
 !************************************************************************
 !*                                                                      *
-!*     * SUBROUTINE MYG *                                               *
+!*     * SUBROUTINE myg *                                               *
 !*                                                                      *
 !*     Computation of the subgradient of the objective function. User   *
 !*     spesified function. If discrete gradients are used, this         *
@@ -92,7 +92,6 @@ CONTAINS
 ! Subgradient evaluation (give your function here).
 
     CALL subgra(n,x,g)        ! Only the subgradient
-    
     IF (next < 1) iterm = -3  ! Error checking. 
       
   END SUBROUTINE myg

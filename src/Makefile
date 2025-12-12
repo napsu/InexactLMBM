@@ -35,5 +35,5 @@ runInexactLMBM: $(OBJ)
 	$(FF) -o runInexactLMBM $(OBJ)
 
 clean:	
-	rm runInexactLMBM $(OBJ) *.mod *~
+	rm runInexactLMBM $(OBJ) *.mod
 	echo Clean done	
