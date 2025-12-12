@@ -1,59 +1,49 @@
 # InexactLMBM - Limited Memory Bundle Method with Inexact Subgradients and Function Values (version 0.1)
 
-Everything below this line is not what it should be!!!
-
-LMB-Clust is a nonsmooth optimization (NSO) based clustering algorithm for solving the minimum sum-of-squares clustering (MSSC) problem in large data sets. The LMB-Clust -method consist of two different algorithms: an incremental algorithm is used to solve clustering problems globally and at each iteration of this algorithm the limited memory bundle method (LMBM) is used to solve both the clustering and the auxiliary clustering problems with different starting points. In addition to the k-partition problem, LMB-Clust solves also all intermediate l-partition problems where l=1,…,k-1 due to the incremental approach used.
+__InexactLMBM__ is an inexact limited memory bundle method for general, possible nonconvex, nonsmooth (nondifferentiable) large-scale minimization with inexact subgradients and function values. 
 
 
 ## Files included
-* lmbclust.py           
-  - Main Python file.
-* lmbmclust.f95         
-  - Building plock between Python and clustering software.
-* initlmbmclust.f95  
-  - Parameters for clustering and LMBM. Includes modules:
-    + initclust - Initialization of parameters for clustering.
-    + initlmbm - Initialization of LMBM.
-* lmbmclusteringmod.f95     
-  - Subroutines for clustering software.
-* lmbm.f95              
-  - LMBM - limited memory bundle method.
-* objfun.f95            
-  - Computation of the cluster function and subgradients values.
-* functionmod.f95            
-  - Computation of the cluster function and subgradients values.
-* subpro.f95            
-  - subprograms for SLMB.
+
+* runinexactlmbm.f95	
+  - Mainprogram for inexactLMBM.
+* inexactlmbm.f95	
+  - Inexact limited memory bundle method.
+* initialization.f95  
+  - User-specified initial values for parameters and starting point x.
+* objfun.f95           
+  - User-specified computation of the objective function value and the subgradient.
+* subpro.f95	
+  - Subprograms for inexactLMBM.
 * parameters.f95        
   - Parameters. Inludes modules:
     + r_precision - Precision for reals,
     + param - Parameters,
     + exe_time - Execution time.
+* Makefile	
+  - makefile.
 
-* Makefile              
-  - makefile: builds a shared library to allow lmbmclust (Fortran95 code) to be called from Python program lmbclust. Uses f2py, Python3.7, and requires a Fortran compiler (gfortran) to be installed.
+* tnsunc.f	
+  - large-scale nonsmooth test problems.
 
 
 ## Installation and usage
 
-The source uses f2py and Python3.7, and requires a Fortran compiler (gfortran by default) to be installed. A pure Fortran95 version of the code is available at [https://napsu.karmitsa.fi/clustering/](https://napsu.karmitsa.fi/clustering/).
+The source requires a Fortran compiler (gfortran by default) to be installed. 
+To use the software 
 
+1) modify runinexactlmbm.f95, initialization.f95 and objfun.f95 as needed.
+2) Run Makefile (by typing "make").
+3) Finally, just type ".\runinexactlmbm".
 
-To use the code:
+The algorithm returns a txt-file with ... 
 
-1) Select the data, names of output files, numbers of records and 
-features, and the maximum number of clusters "nclust" in lmbclust.py file.
-2) Run Makefile (by typing "make") to build a shared library that allows lmbmclust (Fortran95 code) to be called from Python.
-3) Finally, just type "python3.7 lmbclust.py".
-
-The algorithm returns a txt-file with clustering function values, Dunn and Davies-Bouldin validity indices and elapsed CPU-times up to nclust clusters.
-In addition, separate txt-file with the final cluster centers with nclust clusters and the solutions to all intermediate l-clustering problems with l = 1,...,nclust-1 is returned.
 
 ## References:
 
-* LMBM-Clust:
-  - N. Karmitsa, A.M. Bagirov and S. Taheri, "[Clustering in Large Data Sets with the Limited Memory Bundle Method](https://www.sciencedirect.com/science/article/abs/pii/S0031320318302085)", Pattern Recognition, Vol. 83, pp. 245-259, 2018.
-  - A. Bagirov, N. Karmitsa, S Taheri, "[Partitional Clustering via Nonsmooth Optimization](https://link.springer.com/book/10.1007/978-3-030-37826-4)", Springer, 2020.
+* InexactLMBM:
+  - Jenni Lampainen, Kaisa Joki, Napsu Karmitsa, M.M. Mäkelä, "InexactLMBM", 2026.
+
 
 * LMBM:
   - N. Haarala, K. Miettinen, M.M. Mäkelä, "[Globally Convergent Limited Memory Bundle Method for Large-Scale Nonsmooth Optimization](https://link.springer.com/article/10.1007/s10107-006-0728-2)", Mathematical Programming, Vol. 109, No. 1, pp. 181-205, 2007.
@@ -63,7 +53,14 @@ In addition, separate txt-file with the final cluster centers with nclust cluste
   - A. Bagirov, N. Karmitsa, M.M. Mäkelä, "[Introduction to nonsmooth optimization: theory, practice and software](https://link.springer.com/book/10.1007/978-3-319-08114-4)", Springer, 2014.
 
 ## Acknowledgements
-The work was financially supported by the Research Council of Finland projects (Project No. #289500, #345804, and #345805).
+This work was part of the [PRIVIDEMA](https://prividema.eu/) project (Privacy preserving identity management for
+digital wallet and secure data sharing and processing for cyber Threat
+intelligence data) funded by the European Union under Grant Agreement No. 101167964.
+Views and opinions expressed are however those of the author(s) only and do
+not necessarily reflect those of the European Union or the European Cyber-
+security Competence Centre. Neither the European Union nor the European
+Cybersecurity Competence Centre can be held responsible for them.
 
+   
 
    
