@@ -284,7 +284,7 @@ CONTAINS
       
       
     IF (iprint > 3) THEN
-       WRITE (6,FMT='(1X,''Entry to InexactLMBM:'')')
+        WRITE (6,FMT='(1X,''Entry to InexactLMBM:'')')
     END IF
       
      
@@ -340,35 +340,35 @@ CONTAINS
      
 ! Start of the iteration
             
-   iteration: DO
+    iteration: DO
 
 
-! Computational time
+        ! Computational time
 
-       IF (time > 0.0E+00) THEN
-          CALL getime(elapstim)
-          IF (elapstim-strtim > time) THEN
-             iterm = 6
-             EXIT iteration
-          END IF
-       END IF
+        IF (time > 0.0E+00) THEN
+            CALL getime(elapstim)
+            IF (elapstim-strtim > time) THEN
+                iterm = 6
+                EXIT iteration
+            END IF
+        END IF
 
-            ! Computation of norms
+        ! Computation of norms
 
-       IF (iters > 0) THEN
-         gnorm = DOT_PRODUCT(g,g)
-         dnorm = SQRT(DOT_PRODUCT(d,d))
+        IF (iters > 0) THEN
+            gnorm = DOT_PRODUCT(g,g)
+            dnorm = SQRT(DOT_PRODUCT(d,d))
 
-         p = DOT_PRODUCT(g,d)
+            p = DOT_PRODUCT(g,d)
    
-     ELSE
-         gnorm = DOT_PRODUCT(ga,ga)
-         dnorm = SQRT(DOT_PRODUCT(d,d))
+        ELSE
+            gnorm = DOT_PRODUCT(ga,ga)
+            dnorm = SQRT(DOT_PRODUCT(d,d))
 
-         p = DOT_PRODUCT(ga,d)
-     END IF
+            p = DOT_PRODUCT(ga,d)
+        END IF
 
-     ! Test on descent direction
+        ! Test on descent direction
 
      IF (p+small*SQRT(gnorm)*dnorm <= zero) THEN
          nres = 0
@@ -496,7 +496,7 @@ CONTAINS
      CALL rprint(n,nit,nfe,nge,x,f,xnorm,half*gnorm+alfv,iterm,iprint)
 
 
-     !     Preparation of line search
+     !     Preparation of line search / step selection
 
      fo = f
 
@@ -531,11 +531,12 @@ CONTAINS
      END IF
 
 
-     ! Initial step size
+    ! Initial step size
 
-     CALL tinit(n,na,mal,x,af,ag,ax,ibun,d,f,p,t,tmax,tmin, &
-         eta,iters,iterm)
+    CALL tinit(n,na,mal,x,af,ag,ax,ibun,d,f,p,t,tmax,tmin, &
+        eta,iters,iterm)
 
+    
      IF (iterm /= 0) EXIT iteration
 
      theta = one
@@ -543,15 +544,15 @@ CONTAINS
          theta=lengthd/dnorm
      END IF
 
-     IF (inma == 0) THEN
-        CALL select_new_point(n,x,g,d,xo,t,fo,f,p,alfn,tmin,dnorm,xnorm, &
+     IF (inma == 0) THEN ! Serious / null step selection
+        CALL select_new_point(n,x,g,d,xo,t,fo,f,p,alfn,dnorm,xnorm, &
          theta,epsl,epsr,eta,iters,nfe,nge,iterm)
 
-     ELSE IF (inma == 1) THEN
-        CALL nm_select_new_point(n,x,g,d,xo,t,fo,f,fold,p,alfn,tmin,dnorm,xnorm, &
+     ELSE IF (inma == 1) THEN ! Nonmonotone serious / null step selection
+        CALL nm_select_new_point(n,x,g,d,xo,t,fo,f,fold,p,alfn,dnorm,xnorm, &
          theta,epsl,epsr,eta,iters,inewnma,nfe,nge,iterm)
 
-     ELSE IF (inma == 2) THEN! Line search with directional derivatives which allows null steps
+     ELSE IF (inma == 2) THEN ! Line search with directional derivatives which allows null steps
          CALL lls(n,x,g,d,xo,t,fo,f,p,alfn,tmin,dnorm,xnorm, &
              theta,epsl,epsr,eta,iters,nfe,nge,nnk,iterm)
      
@@ -820,14 +821,13 @@ CONTAINS
 !*                                                                      *
 !*     * SUBROUTINE tinit *                                             *
 !*                                                                      *
-!*     Initial stepsize selection for limited memory bundle method      *
+!*     Initial stepsize selection for exactLMBM                         *
 !*                                                                      *
 !************************************************************************
+
   SUBROUTINE tinit(n,na,mal,x,af,ag,ay,ibun,d,f,p,t,tmax,tmin,eta,iters,iterm)
 
     USE param, ONLY : zero,half,one,large
-!    USE param, ONLY : zero,one  ! these are the one needed in tinit itself 
-                                 ! half and large are used in destep and nulstep
     IMPLICIT NONE
 
 ! Array Arguments
@@ -836,7 +836,6 @@ CONTAINS
          d, &      ! Direction vector (n array).
          ay, &     ! Matrix whose columns are bundle points (stored in one-dimensional n*ma -array).
          ag, &     ! Matrix whose columns are bundle subgradients (stored in one-dimensional n*ma -array).
-    !REAL(KIND=prec), DIMENSION(:), INTENT(INOUT) :: &
          af        ! Vector of values of bundle functions (stored in one-dimensional ma -array).
 
 ! Scalar Arguments
@@ -1193,86 +1192,80 @@ CONTAINS
 !*                                                                      *
 !************************************************************************
  
-    SUBROUTINE select_new_point(n,x,g,d,xo,t,fo,f,p,alfn,tmin,dnorm,wk,theta,epsl,epsr,&
+    SUBROUTINE select_new_point(n,x,g,d,xo,t,fo,f,p,alfn,dnorm,wk,theta,epsl,epsr,&
         eta,iters,nfe,nge,iterm)
  
     USE param, ONLY : zero,half,one,two
     USE obj_fun, ONLY : &
-        myf,myg          ! Computation of the value and the subgradient of
-                         ! the objective function.
+        myf,myg     ! Computation of the value and the subgradient of
+                    ! the objective function.
     USE subpro, ONLY : &
-        scsum            ! Sum of a vector and the scaled vector.
-    USE initializat, ONLY : &
-        maxint => maxnin ! Maximum number of interpolations.
+        scsum       ! Sum of a vector and the scaled vector.
  
     IMPLICIT NONE
  
     ! Array Arguments
     REAL(KIND=prec), DIMENSION(:), INTENT(IN) :: &
-        d, &      ! Direction vector.
-        xo        ! Previous vector of variables.
+        d, &        ! Direction vector.
+        xo          ! Previous vector of variables.
     REAL(KIND=prec), DIMENSION(:), INTENT(INOUT) :: &
-        x         ! Vector of variables.
+        x           ! Vector of variables.
     REAL(KIND=prec), DIMENSION(:), INTENT(OUT) :: &
-        g         ! Subgradient of the objective function.
+        g           ! Subgradient of the objective function.
  
     ! Scalar Arguments
     REAL(KIND=prec), INTENT(INOUT) :: & 
-        epsl,&    ! Linesearch parameter.
-        epsr,&    ! Linesearch parameter.
-        t         ! Stepsize
+        epsl,&      ! Linesearch parameter.
+        epsr,&      ! Linesearch parameter.
+        t           ! Stepsize
     REAL(KIND=prec), INTENT(IN) :: & 
-        theta, &  ! Scaling parameter.
-        eta, &    ! Distance measure parameter.
-        fo, &     ! Previous value of the objective function.
-        wk, &     ! Stopping parameter.
-        dnorm, &  ! Euclidean norm of the direction vector.
-        tmin      ! Lower limit for stepsize parameter.
+        theta, &    ! Scaling parameter.
+        eta, &      ! Distance measure parameter.
+        fo, &       ! Previous value of the objective function.
+        wk, &       ! Stopping parameter.
+        dnorm       ! Euclidean norm of the direction vector.
     REAL(KIND=prec), INTENT(OUT) :: & 
-        f, &      ! Value of the objective function.
-        p, &      ! Directional derivative.
-        alfn      ! Locality measure.
+        f, &        ! Value of the objective function.
+        p, &        ! Directional derivative.
+        alfn        ! Locality measure.
     INTEGER, INTENT(IN) :: & 
-        n         ! Number of variables
+        n           ! Number of variables
     INTEGER, INTENT(INOUT) :: & 
-        nfe, &    ! Number of function evaluations.
-        nge       ! Number of subgradient evaluations.
+        nfe, &      ! Number of function evaluations.
+        nge         ! Number of subgradient evaluations.
     INTEGER, INTENT(OUT) :: &
-        iters, &  ! Null step indicator.
-                  !   0  - Null step.
-                  !   1  - Serious step.
-        iterm     ! Cause of termination:
-                  !   0  - Everything is ok.
-                  !  -3  - Failure in function or subgradient calculations.
+        iters, &    ! Null step indicator.
+                    !   0  - Null step.
+                    !   1  - Serious step.
+        iterm       ! Cause of termination:
+                    !   0  - Everything is ok.
+                    !  -3  - Failure in function or subgradient calculations.
  
     ! Local Scalars
     REAL(KIND=prec) :: &
-        lin_error, & ! Linearization error.
-        nu, &     ! Parameter for modified slope.
-        epsa,epslk,epsrk, & ! Line search parameters.
-        thdnorm,epsawk,epslwk,epsrwk ! Auxiliary scalars.
+        lin_error, &     ! Linearization error.
+        nu, &            ! Parameter for modified slope.
+        epslk,epsrk, &   ! Line search parameters.
+        thdnorm,epslwk,epsrwk ! Auxiliary scalars.
  
     ! Intrinsic Functions
-    INTRINSIC ABS,MAX
+    INTRINSIC MAX,DOT_PRODUCT
  
       
     ! Initialization
     if (t > one) t = one
  
-    epsa = half*(epsr - epsl+epsl)
     thdnorm = theta*dnorm
   
     IF (theta < one) THEN
-        epsa  = theta*epsa
         epslk = epsl
         epsl  = theta*epsl
         epsrk = epsr
         epsr  = theta*epsr
     END IF
  
-    epsawk   = epsa*wk
-    epslwk   = epsl*wk
-    epsrwk   = epsr*wk
+    epslwk    = epsl*wk
+    epsrwk    = epsr*wk
  
  
     ! Function evaluation at a new point       
@@ -1295,7 +1288,7 @@ CONTAINS
     alfn = lin_error + nu/two * (t*thdnorm)**2
  
     ! Serious step
-    IF (f <= fo - t*epslwk .AND. (t >= tmin .OR. alfn > epsawk)) THEN
+    IF (f <= fo - t*epslwk) THEN ! Note that we always have t >= tmin
         iters = 1
         IF (theta /= one) THEN
             epsl = epslk
@@ -1330,91 +1323,85 @@ CONTAINS
  !*                                                                      *
  !************************************************************************
  
-    SUBROUTINE nm_select_new_point(n,x,g,d,xo,t,fo,f,fold,p,alfn,tmin,dnorm,wk,theta,epsl,epsr,&
+    SUBROUTINE nm_select_new_point(n,x,g,d,xo,t,fo,f,fold,p,alfn,dnorm,wk,theta,epsl,epsr,&
         eta,iters,inewnma,nfe,nge,iterm)
  
     USE param, ONLY : zero,half,one,two
     USE obj_fun, ONLY : &
-        myf,myg    ! Computation of the value and the subgradient of
+        myf,myg     ! Computation of the value and the subgradient of
                     ! the objective function.
     USE subpro, ONLY : &
-        scsum      ! Sum of a vector and the scaled vector.
+        scsum       ! Sum of a vector and the scaled vector.
     USE initializat, ONLY : &
-        mnma, &    ! Maximum number of function values used in line search.
-        maxint => maxnin   ! Maximum number of interpolations.
+        mnma        ! Maximum number of function values used in line search.
  
     IMPLICIT NONE
  
     ! Array Arguments
     REAL(KIND=prec), DIMENSION(:), INTENT(IN) :: &
-        d, &      ! Direction vector.
-        xo        ! Previous vector of variables.
+        d, &        ! Direction vector.
+        xo          ! Previous vector of variables.
     REAL(KIND=prec), DIMENSION(:), INTENT(INOUT) :: &
-        x, &      ! Vector of variables.
-        fold      ! Old function values.
+        x, &        ! Vector of variables.
+        fold        ! Old function values.
     REAL(KIND=prec), DIMENSION(:), INTENT(OUT) :: &
-        g         ! Subgradient of the objective function.
+        g           ! Subgradient of the objective function.
  
     ! Scalar Arguments
     REAL(KIND=prec), INTENT(INOUT) :: &
-        epsl,&    ! Linesearch parameter.
-        epsr,&    ! Linesearch parameter.
-        t         ! Stepsize
+        epsl,&      ! Linesearch parameter.
+        epsr,&      ! Linesearch parameter.
+        t           ! Stepsize
     REAL(KIND=prec), INTENT(IN) :: &
-        theta, &  ! Scaling parameter.
-        eta, &    ! Distance measure parameter.
-        fo, &     ! Previous value of the objective function.
-        wk, &     ! Stopping parameter.
-        dnorm, &  ! Euclidean norm of the direction vector.
-        tmin      ! Lower limit for stepsize parameter.
+        theta, &    ! Scaling parameter.
+        eta, &      ! Distance measure parameter.
+        fo, &       ! Previous value of the objective function.
+        wk, &       ! Stopping parameter.
+        dnorm       ! Euclidean norm of the direction vector.
     REAL(KIND=prec), INTENT(OUT) :: &
-        f, &      ! Value of the objective function.
-        p, &      ! Directional derivative.
-        alfn      ! Locality measure.
+        f, &        ! Value of the objective function.
+        p, &        ! Directional derivative.
+        alfn        ! Locality measure.
     INTEGER, INTENT(IN) :: &
-        n         ! Number of variables
+        n           ! Number of variables
     INTEGER, INTENT(INOUT) :: &
-        iters, &  ! Null step indicator.
-                  !   0  - Null step.
-                  !   1  - Serious step.
-        inewnma, &! index for array.
-        nfe, &    ! Number of function evaluations.
-        nge       ! Number of subgradient evaluations.
+        iters, &    ! Null step indicator.
+                    !   0  - Null step.
+                    !   1  - Serious step.
+        inewnma, &  ! Index for array.
+        nfe, &      ! Number of function evaluations.
+        nge         ! Number of subgradient evaluations.
     INTEGER, INTENT(OUT) :: &
-        iterm     ! Cause of termination:
-                  !   0  - Everything is ok.
-                  !  -3  - Failure in function or subgradient calculations.
+        iterm       ! Cause of termination:
+                    !   0  - Everything is ok.
+                    !  -3  - Failure in function or subgradient calculations.
  
     ! Local Scalars
     REAL(KIND=prec) :: &
         lin_error, & ! linearization error
-        nu, &     ! Parameter for slope
-        ftmp, &   ! Maximum function value from mnma last iterations.
-        epsa,epslk,epsrk, & ! Line search parameters.
-        thdnorm,epsawk,epslwk,epsrwk ! Auxiliary scalars.
+        nu, &       ! Parameter for slope
+        ftmp, &     ! Maximum function value from mnma last iterations.
+        epslk,epsrk, & ! Line search parameters.
+        thdnorm,epslwk,epsrwk ! Auxiliary scalars.
  
     ! Intrinsic Functions
     INTRINSIC ABS,MAX,MAXVAL,DOT_PRODUCT
  
- 
- 
+
     ! Initialization
     if (t > one) t = one
     
-    epsa = half*(epsr - epsl+epsl)
     thdnorm = theta*dnorm
  
     IF (theta < one) THEN
-        epsa  = theta*epsa
         epslk = epsl
         epsl  = theta*epsl
         epsrk = epsr
         epsr  = theta*epsr
     END IF
  
-    epsawk   = epsa*wk
-    epslwk   = epsl*wk
-    epsrwk   = epsr*wk
+    epslwk    = epsl*wk
+    epsrwk    = epsr*wk
      
  
     ! Updating circular array fold
@@ -1440,9 +1427,11 @@ CONTAINS
     nge = nge + 1
     IF (iterm /= 0) RETURN
  
+
     ! Directional derivative
     p = theta*DOT_PRODUCT(g,d)
-        
+    
+    
     ! Linearization error and locality measure     
     lin_error = fo - f + p*t
     nu = MAX((-two*lin_error )/(t*thdnorm)**2 ,zero) + eta
@@ -1450,7 +1439,7 @@ CONTAINS
  
  
     ! Serious step
-    IF (f <= ftmp - t*epslwk .AND. (t >= tmin .OR. alfn > epsawk)) THEN
+    IF (f <= ftmp - t*epslwk) THEN ! Note that we always have t >= tmin
         iters = 1
         IF (theta /= one) THEN
             epsl = epslk
