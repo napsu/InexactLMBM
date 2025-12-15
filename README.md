@@ -31,7 +31,7 @@ Therefore, __InexactLMBM__ provides:
   - makefile.
 
 * tnsunc.f	
-  - large-scale nonsmooth test problems.
+  - Large-scale nonsmooth test problems.
 
 
 ## Installation and usage
@@ -39,11 +39,11 @@ Therefore, __InexactLMBM__ provides:
 The source requires a Fortran compiler (gfortran by default) to be installed. 
 To use the software 
 
-1) modify runinexactlmbm.f95, initialization.f95 and objfun.f95 as needed.
+1) Modify runinexactlmbm.f95, initialization.f95 and objfun.f95 as needed.
 2) Run Makefile (by typing "make").
 3) Finally, just type "./runinexactlmbm".
 
-The algorithm returns a txt-file with ... 
+By default, the algorithm returns the final objective function values, the number of used iterations, function and subgradient evaluations, the cause of termination, and the CPU time used. 
 
 
 ## References:
@@ -56,8 +56,8 @@ The algorithm returns a txt-file with ...
   - N. Haarala, K. Miettinen, M.M. Mäkelä, "[Globally Convergent Limited Memory Bundle Method for Large-Scale Nonsmooth Optimization](https://link.springer.com/article/10.1007/s10107-006-0728-2)", Mathematical Programming, Vol. 109, No. 1, pp. 181-205, 2007.
   - M. Haarala, K. Miettinen, M.M. Mäkelä, "[New Limited Memory Bundle Method for Large-Scale Nonsmooth Optimization](https://www.tandfonline.com/doi/abs/10.1080/10556780410001689225)", Optimization Methods and Software, Vol. 19, No. 6, pp. 673-692, 2004.
 
-* Nonsmooth optimization:
-  - A. Bagirov, N. Karmitsa, M.M. Mäkelä, "[Introduction to nonsmooth optimization: theory, practice and software](https://link.springer.com/book/10.1007/978-3-319-08114-4)", Springer, 2014.
+* Nonsmooth Optimization:
+  - A. Bagirov, N. Karmitsa, M.M. Mäkelä, "[Introduction to Nonsmooth Optimization: Theory, Practice and Software](https://link.springer.com/book/10.1007/978-3-319-08114-4)", Springer, 2014.
 
 ## Acknowledgements
 This work was part of the [PRIVIDEMA](https://prividema.eu/) project (Privacy preserving identity management for
