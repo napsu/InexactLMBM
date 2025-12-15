@@ -21,8 +21,8 @@ MODULE initializat  ! Initialization of parameters and x for InexactLMBM
                             ! If mcinit <= 0, the default value mcinit = 3 will be used. 
                             ! However, the value mcinit = 7 is recommented.
     inma   = 1, &           ! Selection of line search method:
-                            !   inma = 0, No line search,
-                            !   inma = 1, Nonmonotone point selection (default).
+                            !   inma = 0, Serious / null step selection, no line search, 
+                            !   inma = 1, Nonmonotone serious / null step selection (default).
                             !   inma = 2, Weak Wolfe line search (not needed with inexactLMBM).
                             !   inma = 3, Nonmonotone weak Wolfe line search (not needed with 
                             !             inexactLMBM).
