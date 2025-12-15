@@ -158,7 +158,7 @@ PROGRAM runinexactlmbm
 !     PRINT*,'Used time = ',fini - start
 !     PRINT* 
 
-     WRITE (6,FMT='(''LMBM'',I2,I1,1X,''n='',I4,2X, &
+     WRITE (6,FMT='(''InexactLMBM_'',I2,''_''I1,1X,''n='',I4,2X, &
              ''Ni='',I7,1X,''Nf='', &
              I7,1X,''Ng='',I7,1X,''Nfg='',I7,1X,''f='',G15.8,2X, &
              ''Term='',I3,2X,''cpu='',F9.4,2X)') &
