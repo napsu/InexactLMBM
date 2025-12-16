@@ -48,15 +48,13 @@ MODULE initializat  ! Initialization of parameters and x for InexactLMBM
                             !   - If tolf2 = 0 the default value 1.0E+4 will be used. 
     tolb  =    0.0_prec, &  ! Tolerance for the function value (default = -large).
     tolg  = 1.0E-5_prec, &  ! Tolerance for the first termination criterion (default = 1.0E-6).
-    tolg2 = 1.0E-3_prec, &  ! Tolerance for the second termination criterion (default = tolg).
-    !tolg2 = 1.0E-5_prec, &  ! Tolerance for the second termination criterion (default = tolg).
+    tolg2 = 1.0E-5_prec, &  ! Tolerance for the second termination criterion (default = tolg).
     !eta   =    1.0E-4_prec, &  ! Distance measure parameter, eta >= 0. 
                             !   - If eta < 0  the default value 0.5 will be used. 
     eta   =    2.0_prec, &  ! Distance measure parameter, eta >= 0. 
                             !   - If eta < 0  the default value 0.5 will be used. 
-    epsl  =    0.240_prec, &  ! Line search parameter, 0 < epsl < 0.25 (default = 1.0E-4.
-    !epsl  =    0.0_prec, &  ! Line search parameter, 0 < epsl < 0.25 (default = 1.0E-4.
-    xmax  =    0.0_prec     ! Maximum stepsize, 1 < XMAX (default = 1.5).
+    epsl  =    0.0_prec, &  ! Line search parameter, 0 < epsl < 0.25 (default = 1.0E-4.
+    xmax  =    10.0_prec    ! Maximum stepsize, 1 < XMAX (default = 1.5).
 
 
 ! Integer parameters (if value <= 0 the default value of the parameter will be used).
@@ -65,7 +63,7 @@ MODULE initializat  ! Initialization of parameters and x for InexactLMBM
     mfe    = 50000, &       ! Maximun number of function evaluations (default = n*mit).
     mtesf  =      0, &      ! Maximum number of iterations with changes of
                             ! function values smaller than tolf (default = 10).
-    iprint =      1, &      ! Printout specification:
+    iprint =      0, &      ! Printout specification:
                             !    -1  - No printout.
                             !     0  - Only the error messages.
                             !     1  - The final values of the objective function 

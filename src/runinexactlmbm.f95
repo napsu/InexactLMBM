@@ -123,7 +123,7 @@ PROGRAM runinexactlmbm
      CALL getime(start)
      
 ! Solution
-     PRINT*,'next    = ',next     
+     !PRINT*,'next    = ',next     
      CALL inexactlmbm(mc,f,iout(1),iout(2),iout(3),iout(4),start)
 
 ! CPU-time
