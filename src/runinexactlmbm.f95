@@ -61,7 +61,7 @@ PROGRAM runinexactlmbm
   USE initializat, ONLY : init_x,init_par,mcu,mcinit,n  ! Initialization of x and parameters.
   USE exe_time, ONLY : getime       ! Execution time.
   USE inexactlmbm_mod, ONLY : init_inexactlmbm,inexactlmbm     ! InexactLMBM
-  USE problem_data, ONLY : next     ! Number of the problem 
+  USE problem_data, ONLY : next     ! Number of the problem large nonsmooth test problem in tnsunc
                                     ! (remove this when you use your own problem).
   IMPLICIT NONE
 

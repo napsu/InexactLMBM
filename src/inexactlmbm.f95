@@ -49,10 +49,11 @@ MODULE inexactlmbm_mod  ! Inexact limited memory bundle method
 CONTAINS
 !***********************************************************************
 !*                                                                     *
-!*     * SUBROUTINE init_lmbm *                                        *
+!*     * SUBROUTINE init_inexactlmbm *                                 *
 !*                                                                     *
 !*     Initialization for limited memory bundle subroutine for         *
-!*     large-scale unconstrained nonsmooth optimization.               *
+!*     large-scale unconstrained nonsmooth optimization with inexact   *
+!*     function and subgradient information.                           *
 !*                                                                     *
 !***********************************************************************
       
@@ -1280,10 +1281,11 @@ CONTAINS
     nge = nge + 1
     IF (iterm /= 0) RETURN
  
+    ! Directional derivative
     p = theta*DOT_PRODUCT(g,d)
         
     ! Linearization error and locality measure
-    lin_error = fo-f+p*t
+    lin_error = fo - f + p*t
     nu = MAX((-two*lin_error )/(t*thdnorm)**2 ,zero) + eta
     alfn = lin_error + nu/two * (t*thdnorm)**2
  
@@ -1303,7 +1305,7 @@ CONTAINS
  
     ! Null step
     iters = 0
-    IF (p-alfn < -epsrwk) THEN
+    IF (p-alfn < -epsrwk) THEN ! HIHU26 Tässä pitäisi olla ehkä vielä t*p pelkän p:n paikalla
         PRINT*,'Warning: Null step condition not satisfied.'
     END IF
  
@@ -1422,7 +1424,7 @@ CONTAINS
     IF (iterm /= 0) RETURN
  
  
-    ! Subgradinet evaluation
+    ! Subgradinet evaluation at a new point
     CALL myg(n,x,g,iterm)
     nge = nge + 1
     IF (iterm /= 0) RETURN

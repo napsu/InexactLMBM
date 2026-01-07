@@ -2,6 +2,8 @@
 #* 
 #* 	  Makefile for InexactLMBM
 #* 
+#*    Remove problem specific entries (tnsunc.o, problem_data.mod, and 
+#*    large_problems.mod) if using your own problem.
 #*************************************************************************
 
 FF = gfortran -O3
@@ -16,7 +18,7 @@ parameters.o: parameters.f95
 tnsunc.o: r_precision.mod tnsunc.f95
 	$(FF) -c tnsunc.f95
 
-initialization.o: r_precision.mod problem_data.mod large_problems.mod initialization.f95
+initialization.o: r_precision.mod param.mod problem_data.mod large_problems.mod initialization.f95
 	$(FF) -c initialization.f95
 
 objfun.o: r_precision.mod problem_data.mod large_problems.mod objfun.f95
