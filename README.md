@@ -17,7 +17,7 @@ Therefore, __InexactLMBM__ provides:
 * inexactlmbm.f95	
   - Inexact limited memory bundle method.
 * initialization.f95  
-  - User-specified initial values for parameters and starting point x.
+  - User-specified initial values for parameters and starting point x. Default values included.
 * objfun.f95           
   - User-specified computation of the objective function value and the subgradient.
 * subpro.f95	
@@ -31,7 +31,9 @@ Therefore, __InexactLMBM__ provides:
   - makefile.
 
 * tnsunc.f	
-  - Large-scale nonsmooth test problems.
+  - Large-scale nonsmooth test problems. Includes modules:
+    + problem_data - storing global data,
+    + large_problems - initialization and computation of test problems and their subgradients.
 
 
 ## Installation and usage
@@ -60,9 +62,9 @@ By default, the algorithm returns the final objective function values, the numbe
   - A. Bagirov, N. Karmitsa, M.M. Mäkelä, "[Introduction to Nonsmooth Optimization: Theory, Practice and Software](https://link.springer.com/book/10.1007/978-3-319-08114-4)", Springer, 2014.
 
 ## Acknowledgements
-This work was part of the [PRIVIDEMA](https://prividema.eu/) project (Privacy preserving identity management for
-digital wallet and secure data sharing and processing for cyber Threat
-intelligence data) funded by the European Union under Grant Agreement No. 101167964.
+This work was part of the [PRIVIDEMA](https://prividema.eu/) project (Privacy Preserving Identity Management for
+Digital Wallet and Secure Data Sharing and Processing for Cyber Threat
+Intelligence Data) funded by the European Union under Grant Agreement No. 101167964.
 Views and opinions expressed are however those of the author(s) only and do
 not necessarily reflect those of the European Union or the European Cyber-
 security Competence Centre. Neither the European Union nor the European
