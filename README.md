@@ -34,6 +34,10 @@ Therefore, __InexactLMBM__ provides:
   - Large-scale nonsmooth test problems. Includes modules:
     + problem_data - storing global data,
     + large_problems - initialization and computation of test problems and their subgradients.
+* noise_utils.f95      
+  - Random noise for test problems.
+
+Additionally, the [Ferrier_demo](./Ferrier_demo) folder contains a complete demonstration of the method applied to Ferrier polynomials with configurable noise levels.
 
 
 ## Installation and usage
@@ -65,9 +69,8 @@ By default, the algorithm returns the final objective function values, the numbe
 This work was part of the [PRIVIDEMA](https://prividema.eu/) project (Privacy Preserving Identity Management for
 Digital Wallet and Secure Data Sharing and Processing for Cyber Threat
 Intelligence Data) funded by the European Union under Grant Agreement No. 101167964.
-Views and opinions expressed are however those of the author(s) only and do
-not necessarily reflect those of the European Union or the European Cyber-
-security Competence Centre. Neither the European Union nor the European
+Views and opinions expressed are, however, those of the author(s) only and do
+not necessarily reflect those of the European Union or the European Cybersecurity Competence Centre. Neither the European Union nor the European
 Cybersecurity Competence Centre can be held responsible for them.
 
    
