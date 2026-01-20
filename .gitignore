@@ -6,6 +6,7 @@
 ReadMe.txt
 /src/runInexactLMBM
 /src/compare_optimization.py
+/src/averages.py
 /src/*.png
 /src/ferrier/
 /src/results/
