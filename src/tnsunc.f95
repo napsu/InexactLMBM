@@ -22,7 +22,7 @@
 !*
 !*     * References*
 !*
-!*     Haarala M., Miettinen K. and M�kel� M.M.: New Limited Memory
+!*     Haarala M., Miettinen K. and Mäkelä M.M.: New Limited Memory
 !*     Bundle Method for Large-Scale Nonsmooth Optimization, Optimization
 !*     Methods and Software, Vol. 19, No. 6, 2004, 673-692.
 !*
