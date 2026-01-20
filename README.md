@@ -37,7 +37,7 @@ Therefore, __InexactLMBM__ provides:
 * noise_utils.f95      
   - Random noise for test problems.
 
-Additionally, the [Ferrier_demo](./Ferrier_demo) folder contains a complete demonstration of the method applied to Ferrier polynomials with configurable noise levels.
+Additionally, the [ferrier_demo](./ferrier_demo) folder contains a complete demonstration of the method applied to Ferrier polynomials with configurable noise levels.
 
 
 ## Installation and usage
