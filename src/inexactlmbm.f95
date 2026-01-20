@@ -573,23 +573,14 @@ SUBROUTINE inexactlmbm(mc,f,nit,nfe,nge,iterm,strtim)
         IF (iterm /= 0) EXIT iteration
 
         IF (tolf2 >= 0) THEN
-            IF (inma == 0) THEN
-                IF (ABS(fo-f) <= tolf2*small*MAX(ABS(f),ABS(fo),one) &
-                    .AND. iters == 1) THEN
-     
-                    iterm = 3
-                    EXIT iteration
-                END IF
+            IF (iters == 0 .AND. xnorm <= one .AND. (ABS(xnorm - pxnorm) <= tolf2)) then
+                nconv = nconv+1
             ELSE
-                IF (iters == 0 .AND. xnorm <= one .AND. (ABS(xnorm - pxnorm) <= tolf2)) then
-                    nconv = nconv+1
-                ELSE
-                    nconv = 0
-                END IF    
-                IF (nconv > 100) THEN 
-                    iterm = 3
-                    EXIT iteration
-                END IF
+                nconv = 0
+            END IF    
+            IF (nconv > 100) THEN 
+                iterm = 3
+                EXIT iteration
             END IF
 
         END IF
