@@ -4,7 +4,7 @@
 !*             for Nonsmooth Nonconvex Optimization                      *
 !*                                                                       *
 !*                                                                       *
-!*     by Napsu Karmitsa 2025 (last modified 2025)                       *
+!*     by Napsu Karmitsa 2025 (last modified 2026)                       *
 !*                                                                       *
 !*************************************************************************
 !*     
@@ -22,6 +22,7 @@
 !*     Makefile             - makefile.
 !*
 !*     tnsunc.f95           - large-scale nonsmooth test problems.
+!*     noise_utils.f95      - Added noise for test problems.
 !*
 !*     To use the software modify runinexactlmbm.f95, initialization.f95 and 
 !*     objfun.f95 as needed.
@@ -57,78 +58,79 @@
 
 PROGRAM runinexactlmbm
 
-  USE r_precision, ONLY : prec      ! Precision for reals.
-  USE initializat, ONLY : init_x,init_par,mcu,mcinit,n  ! Initialization of x and parameters.
-  USE exe_time, ONLY : getime       ! Execution time.
-  USE inexactlmbm_mod, ONLY : init_inexactlmbm,inexactlmbm     ! InexactLMBM
-  USE problem_data, ONLY : next     ! Number of the problem large nonsmooth test problem in tnsunc
+     USE r_precision, ONLY : prec      ! Precision for reals.
+     USE initializat, ONLY : init_x,init_par,mcu,mcinit,n  ! Initialization of x and parameters.
+     USE exe_time, ONLY : getime       ! Execution time.
+     USE inexactlmbm_mod, ONLY : init_inexactlmbm,inexactlmbm     ! InexactLMBM
+     USE problem_data, ONLY : next     ! Number of the problem large nonsmooth test problem in tnsunc
                                     ! (remove this when you use your own problem).
-  IMPLICIT NONE
+     USE noise_utils, ONLY : noise_seed_value  ! Noise seed value for loop
+
+     IMPLICIT NONE
 
 ! Scalar Arguments
-  INTEGER :: &
-       mc                           ! Number of corrections.
-  REAL(KIND=prec) :: f              ! Value of the objective function.
+     INTEGER :: &
+          mc                            ! Number of corrections.
+     REAL(KIND=prec) :: f               ! Value of the objective function.
 
 ! Array Arguments
-  INTEGER, DIMENSION(4) :: iout     ! Output integer parameters.
-                                    !   iout(1)   Number of used iterations.
-                                    !   iout(2)   Number of used function evaluations.
-                                    !   iout(3)   Number of used subgradient evaluations (LMBM)
-                                    !               or number of outer iterations (LDGBM).
-                                    !   iout(4)   Cause of termination:
-                                    !               1  - The problem has been solved
-                                    !                    with desired accuracy.
-                                    !               2  - Changes in function values < tolf in mtesf
-                                    !                    subsequent iterations.
-                                    !               3  - Changes in function value < 
-                                    !                    tolf*small*MAX(|f_k|,|f_(k-1)|,1),
-                                    !                    where small is the smallest positive number
-                                    !                    such that 1.0 + small > 1.0.
-                                    !               4  - Number of function calls > mfe.
-                                    !               5  - Number of iterations > mit.
-                                    !               6  - Time limit exceeded. 
-                                    !               7  - f < tolb.
-                                    !              -1  - Two consecutive restarts.
-                                    !              -2  - Number of restarts > maximum number
-                                    !                    of restarts.
-                                    !              -3  - Failure in function or subgradient
-                                    !                    calculations (assigned by the user).
-                                    !              -4  - Failure in attaining the demanded
-                                    !                    accuracy.
-                                    !              -5  - Invalid input parameters.
-                                    !              -6  - Unspecified error.
+     INTEGER, DIMENSION(4) :: iout      ! Output integer parameters.
+                                        !   iout(1)   Number of used iterations.
+                                        !   iout(2)   Number of used function evaluations.
+                                        !   iout(3)   Number of used subgradient evaluations (LMBM)
+                                        !               or number of outer iterations (LDGBM).
+                                        !   iout(4)   Cause of termination:
+                                        !               1  - The problem has been solved
+                                        !                    with desired accuracy.
+                                        !               2  - Changes in function values < tolf in mtesf
+                                        !                    subsequent iterations.
+                                        !               3  - Changes in subgradient norm < tolf2.
+                                        !               4  - Number of function calls > mfe.
+                                        !               5  - Number of iterations > mit.
+                                        !               6  - Time limit exceeded. 
+                                        !               7  - f < tolb.
+                                        !              -1  - Two consecutive restarts.
+                                        !              -2  - Number of restarts > maximum number
+                                        !                    of restarts.
+                                        !              -3  - Failure in function or subgradient
+                                        !                    calculations (assigned by the user).
+                                        !              -4  - Failure in attaining the demanded
+                                        !                    accuracy.
+                                        !              -5  - Invalid input parameters.
+                                        !              -6  - Unspecified error.
 
 ! Local Scalars
-  INTEGER :: j
-  REAL :: start,fini 
+     INTEGER :: i,j
+     REAL :: start,fini 
       
-     DO j=1,10  ! Loop for large-scale nonsmooth test problems in tnsunc 
+     DO j=6,10  ! Loop for large-scale nonsmooth test problems in tnsunc 
              ! (remove this if you use your own problem).
 
-     next=j  ! Number of the test problem in tnsunc 
+          next=j  ! Number of the test problem in tnsunc 
              ! (remove this if you use your own problem).
 
+          !DO i = 1,10
+          !     noise_seed_value = 12345*i  
           
 ! Initiation
 
-     mc = mcinit     ! Initial maximum number of stored corrections
-     CALL init_x()   
-     CALL init_par()
-     CALL init_inexactlmbm(mc,iout(4))  ! 
-     IF (iout(4) /= 0) STOP 'Something wrong with the initial parameters.'
+          mc = mcinit     ! Initial maximum number of stored corrections
+          CALL init_x()   
+          CALL init_par()
+          CALL init_inexactlmbm(mc,iout(4))  ! 
+          IF (iout(4) /= 0) STOP 'Something wrong with the initial parameters.'
      
 ! CPU-time
     
-     CALL getime(start)
+          CALL getime(start)
      
 ! Solution
      !PRINT*,'next    = ',next     
-     CALL inexactlmbm(mc,f,iout(1),iout(2),iout(3),iout(4),start)
+          CALL inexactlmbm(mc,f,iout(1),iout(2),iout(3),iout(4),start)
 
 ! CPU-time
 
-     CALL getime(fini)
+          CALL getime(fini)
 
 
 ! Result (additional printout, remove ONLY -statement from USE initializat)
@@ -158,17 +160,17 @@ PROGRAM runinexactlmbm
 !     PRINT*,'Used time = ',fini - start
 !     PRINT* 
 
-     WRITE (6,FMT='(''InexactLMBM_'',I2,''_''I1,1X,''n='',I4,2X, &
+          WRITE (6,FMT='(''InexactLMBM_'',I2,''_''I1,1X,''n='',I4,2X, &
              ''Ni='',I7,1X,''Nf='', &
              I7,1X,''Ng='',I7,1X,''Nfg='',I7,1X,''f='',G15.8,2X, &
              ''Term='',I3,2X,''cpu='',F9.4,2X)') &
              mcu,mcinit,n,iout(1),iout(2),iout(3),iout(2)+iout(3) &
              ,f,iout(4),fini - start
-     PRINT* 
+          PRINT* 
 
-  END DO
+          !END DO
+     END DO
 
-  STOP
-
+     STOP
 END PROGRAM runinexactlmbm
       
