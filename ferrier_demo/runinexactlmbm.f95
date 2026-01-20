@@ -84,10 +84,7 @@ PROGRAM runinexactlmbm
                                     !                    with desired accuracy.
                                     !               2  - Changes in function values < tolf in mtesf
                                     !                    subsequent iterations.
-                                    !               3  - Changes in function value < 
-                                    !                    tolf*small*MAX(|f_k|,|f_(k-1)|,1),
-                                    !                    where small is the smallest positive number
-                                    !                    such that 1.0 + small > 1.0.
+                                    !               3  - Changes in subgradient norm < tolf2.
                                     !               4  - Number of function calls > mfe.
                                     !               5  - Number of iterations > mit.
                                     !               6  - Time limit exceeded. 
