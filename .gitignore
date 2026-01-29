@@ -4,7 +4,7 @@
 *.csv
 *.txt
 ReadMe.txt
-/src/runInexactLMBM
+/src/runInexactLMBM 
 /src/compare_optimization.py
 /src/averages.py
 /src/deviations.py
