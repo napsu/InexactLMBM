@@ -88,7 +88,7 @@ CONTAINS
 
         CASE(4)  ! Ng_v: Vanishing Gradient noise
             sigma = 0.0_prec
-            theta = MIN(noise_level_in, iteration_x_norm/100.0_prec)
+            theta = MIN(noise_level_in, iteration_x_norm**2/100.0_prec)
 
         CASE DEFAULT ! No noise
             sigma = 0.0_prec
@@ -203,7 +203,7 @@ CONTAINS
             theta = noise_level_in
 
         CASE(4)  ! Ng_v: Vanishing Gradient noise
-            theta = MIN(noise_level_in, iteration_x_norm/100.0_prec)
+            theta = MIN(noise_level_in, iteration_x_norm**2/100.0_prec)
 
         CASE DEFAULT ! No noise
             theta = 0.0_prec

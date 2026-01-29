@@ -40,10 +40,11 @@ MODULE initializat  ! Initialization of parameters and x for InexactLMBM
 ! Real parameters (if parameter value <= 0.0 the default value of the parameter will be used).
   REAL(KIND=prec), SAVE :: &
     tolf  = 1.0E-8_prec, &  ! Tolerance for change of function values (default = 1.0E-8).
-    tolf2 = 1.0E-8_prec, &  ! Tolerance for change of gradient norms in null steps.
+    tolf2 = 1.0E-6_prec, &  ! Tolerance for change of gradient norms in null steps.
                             !   - If tolf2 < 0 the the parameter and the corresponding termination 
                             !   criterion will be ignored.
-                            !   - If tolf2 = 0 the default value 1.0E-8 will be used. 
+                            !   - If tolf2 = 0 the default value 1.0E-6 will be used 
+                            !     (with inma=0, 1.0E-08 is recommented). 
     tolb  =    0.0_prec, &  ! Tolerance for the function value (default = -large).
     tolg  = 1.0E-5_prec, &  ! Tolerance for the first termination criterion (default = 1.0E-5).
     tolg2 = 1.0E-3_prec, &  ! Tolerance for the second termination criterion (default = 1.0E-3).
@@ -103,7 +104,7 @@ CONTAINS
     IF (mit   <= 0) mit      = 10000           ! Maximum number of iterations.
     IF (mfe   <= 0) mfe      = n*mit           ! Maximum number of function evaluations.
     IF (tolf  <= zero) tolf  = 1.0E-08_prec    ! Tolerance for change of function values.
-    IF (tolf2 == zero) tolf2 = 1.0E-08_prec    ! Tolerance for change of gradient norms values.
+    IF (tolf2 == zero) tolf2 = 1.0E-06_prec    ! Tolerance for change of gradient norms values.
     IF (tolb  == zero) tolb  = -large + small  ! Tolerance for the function value.
     IF (tolg  <= zero) tolg  = 1.0E-05_prec    ! Tolerance for the termination criterion.
     IF (tolg2 <= zero) tolg2 = 1.0E-03_prec    ! Tolerance for the second termination criterion.
