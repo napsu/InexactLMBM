@@ -4,10 +4,12 @@
 *.csv
 *.txt
 ReadMe.txt
-/src/runInexactLMBM 
+/src/runInexactLMBM
 /src/compare_optimization.py
+/src/compare2.py
 /src/averages.py
 /src/deviations.py
 /src/*.png
 /src/ferrier/
 /src/results/
+/src/result_files/
