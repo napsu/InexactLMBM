@@ -324,7 +324,6 @@ SUBROUTINE inexactlmbm(mc,f,nit,nfe,nge,iterm,strtim)
      
 ! Computation of the value and the subgradient of the objective
 ! function and the search direction for the first iteration
-
     CALL myfg(n,x,f,g,iterm)
     nfe = nfe + 1
     nge = nge + 1
@@ -1293,7 +1292,7 @@ SUBROUTINE select_new_point(n,x,g,d,xo,t,fo,f,p,alfn,dnorm,wk,theta,epsl,epsr,&
 ! Linearization error and locality measure
     lin_error = fo - f + p*t
     nu = MAX((-two*lin_error )/(t*thdnorm)**2 ,zero) + eta
-    alfn = lin_error + nu/two * (t*thdnorm)**2
+    alfn = MAX(lin_error + nu/two * (t*thdnorm)**2, zero) ! to prevent numerical instabilities
  
 ! Serious step
     IF (f <= fo - t*epslwk) THEN ! Note that we always have t >= tmin
@@ -1443,7 +1442,7 @@ SUBROUTINE nm_select_new_point(n,x,g,d,xo,t,fo,f,fold,p,alfn,dnorm,wk,theta,epsl
 ! Linearization error and locality measure     
     lin_error = fo - f + p*t
     nu = MAX((-two*lin_error )/(t*thdnorm)**2 ,zero) + eta
-    alfn = lin_error + nu/two * (t*thdnorm)**2
+    alfn = MAX(lin_error + nu/two * (t*thdnorm)**2, zero) ! to prevent numerical instabilities
  
  
 ! Serious step
@@ -1456,7 +1455,7 @@ SUBROUTINE nm_select_new_point(n,x,g,d,xo,t,fo,f,fold,p,alfn,dnorm,wk,theta,epsl
         RETURN
     END IF
 
-    
+
 ! Modified gradient
     g = g + nu * theta*t*d
     p = theta*DOT_PRODUCT(g,d)
