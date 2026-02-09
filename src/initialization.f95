@@ -23,14 +23,7 @@ MODULE initializat  ! Initialization of parameters and x for InexactLMBM
     inma   = 1, &           ! Selection of line search method:
                             !   inma = 0, Serious / null step selection, no line search, 
                             !   inma = 1, Nonmonotone serious / null step selection (default).
-    mnma    = 3, &          ! Maximum number of function values used in nonmonotone line search.
-    maxnin  = 0             ! Maximum number of interpolations, maxnin >= 0.
-                            ! maxnin == 0 with inma = 0 and inma = 1.
-                            ! For example:
-                            !   inma = 0, maxnin = 0.
-                            !   inma = 1, mnma = 10, maxin = 0.
-                            !   inma = 2, maxnin = 200.
-                            !   inma = 3, mnma=10, maxnin = 20.
+    mnma    = 3             ! Maximum number of function values used in nonmonotone line search.
 
   REAL, PARAMETER :: &
     time =  1800.0          !  Maximum CPU-time in seconds. If time <= 0.0 the maximum time 
@@ -106,7 +99,7 @@ CONTAINS
     IF (tolf2 == zero) tolf2 = 1.0E-06_prec    ! Tolerance for change of gradient norms values.
     IF (tolb  == zero) tolb  = -large + small  ! Tolerance for the function value.
     IF (tolg  <= zero) tolg  = 1.0E-05_prec    ! Tolerance for the termination criterion.
-    IF (tolg2  <= zero) tolg = 1.0E-03_prec    ! Tolerance for the second termination criterion.
+    IF (tolg2 <= zero) tolg2 = 1.0E-03_prec    ! Tolerance for the second termination criterion.
     IF (xmax  <= zero) xmax  = 1.5_prec        ! Maximum stepsize.
     IF (eta   <  zero) eta   = half            ! Distance measure parameter
     IF (epsl  <= zero) epsl  = 1.0E-02_prec    ! Line search parameter,

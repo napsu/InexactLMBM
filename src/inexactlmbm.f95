@@ -146,7 +146,7 @@ SUBROUTINE inexactlmbm(mc,f,nit,nfe,nge,iterm,strtim)
         iprint, &    ! Printout specification (see initializat for more details).
         iscale, &    ! Selection of the scaling (see initializat for more details).
         tolf, &      ! Tolerance for change of function values.
-        tolf2, &     ! Second tolerance for change of function values.
+        tolf2, &     ! Tolerance for change of gradient norm values.
         tolb, &      ! Tolerance for the function value.
         tolg, &      ! Tolerance for the first termination criterion. 
         tolg2, &     ! Tolerance for the second termination criterion.
@@ -181,9 +181,7 @@ SUBROUTINE inexactlmbm(mc,f,nit,nfe,nge,iterm,strtim)
                      !   1  - The problem has been solved with desired accuracy.
                      !   2  - Changes in function values < tolf in mtesf
                      !        subsequent iterations.
-                     !   3  - Changes in function value < tolf*small*MAX(|f_k|,|f_(k-1)|,1),
-                     !        where small is the smallest positive number such that 
-                     !        1.0 + small > 1.0.
+                     !   3  - Unchanging gradient norms in null steps.
                      !   4  - Number of function calls > mfe.
                      !   5  - Number of iterations > mit.
                      !   6  - Time limit exceeded. 
@@ -209,9 +207,9 @@ SUBROUTINE inexactlmbm(mc,f,nit,nfe,nge,iterm,strtim)
         tmpn1        ! Auxiliary array.
     REAL(KIND=prec), DIMENSION(n*(mcu+1)) :: &
         sm,um        ! Matrises whose columns are stored differences of
-                      ! variables (sm) and subgradients (um).
+                     ! variables (sm) and subgradients (um).
     REAL(KIND=prec), DIMENSION((mcu+2)*(mcu+1)/2) :: &
-        rm, &        ! pper triangular matrix stored columnwise in the 
+        rm, &        ! Upper triangular matrix stored columnwise in the 
                      ! one-dimensional array.
         umtum        ! Matrix whose columns are stored subgradient differences.
     REAL(KIND=prec), DIMENSION(mcu+1) :: &
