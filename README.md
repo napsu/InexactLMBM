@@ -55,7 +55,7 @@ By default, the algorithm returns the final objective function values, the numbe
 ## References:
 
 * InexactLMBM:
-  - Jenni Lampainen, Kaisa Joki, Napsu Karmitsa, M.M. Mäkelä, "InexactLMBM", 2026.
+  - Jenni Lampainen, Kaisa Joki, Napsu Karmitsa, M.M. Mäkelä, "Inexact Limited Memory Bundle Method", 2026.
 
 
 * LMBM:
@@ -66,7 +66,7 @@ By default, the algorithm returns the final objective function values, the numbe
   - A. Bagirov, N. Karmitsa, M.M. Mäkelä, "[Introduction to Nonsmooth Optimization: Theory, Practice and Software](https://link.springer.com/book/10.1007/978-3-319-08114-4)", Springer, 2014.
 
 ## Acknowledgements
-This work was part of the [PRIVIDEMA](https://prividema.eu/) project (Privacy Preserving Identity Management for
+This work was supported by the Research Council of Finland, Projects No. #340182 and #340140, and the [PRIVIDEMA](https://prividema.eu/) project (Privacy Preserving Identity Management for
 Digital Wallet and Secure Data Sharing and Processing for Cyber Threat
 Intelligence Data) funded by the European Union under Grant Agreement No. 101167964.
 Views and opinions expressed are, however, those of the author(s) only and do
