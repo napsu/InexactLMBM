@@ -55,7 +55,7 @@ By default, the algorithm returns the final objective function values, the numbe
 ## References:
 
 * InexactLMBM:
-  - Jenni Lampainen, Kaisa Joki, Napsu Karmitsa, M.M. Mäkelä, "Inexact Limited Memory Bundle Method", 2026.
+  - Jenni Lampainen, Kaisa Joki, Napsu Karmitsa, M.M. Mäkelä, "[Inexact Limited Memory Bundle Method](https://arxiv.org/abs/2604.08067)", 2026.
 
 
 * LMBM:
