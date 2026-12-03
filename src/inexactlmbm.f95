@@ -405,7 +405,6 @@ SUBROUTINE inexactlmbm(mc,f,nit,nfe,nge,iterm,strtim)
         IF (noise_type == 0) THEN
             IF (xnorm <= 1.0E+03_prec*tolg .AND. &
                 (mcc > 0 .OR. ibfgs == 2)) THEN
-   
                 IF(half*gnorm + alfv <= tolg2 .AND. &
                     xnorm <= tolg) THEN
    
@@ -421,7 +420,6 @@ SUBROUTINE inexactlmbm(mc,f,nit,nfe,nge,iterm,strtim)
         ELSE
             IF (xnorm <= 1.0E+03_prec*max(tolg,noise_level) .AND. &
                 (mcc > 0 .OR. ibfgs == 2)) THEN
-   
                 IF(half*gnorm + alfv <= max(tolg2,noise_level) .AND. &
                     xnorm <= max(tolg,noise_level)) THEN
    
@@ -1209,6 +1207,8 @@ SUBROUTINE select_new_point(n,x,g,d,xo,t,fo,f,p,alfn,dnorm,wk,theta,epsl,epsr,&
                     ! the objective function.
     USE subpro, ONLY : &
         scsum       ! Sum of a vector and the scaled vector.
+    USE initializat, ONLY : &
+        numax       ! Upper bound for convexification parameter.
  
     IMPLICIT NONE
  
@@ -1290,6 +1290,7 @@ SUBROUTINE select_new_point(n,x,g,d,xo,t,fo,f,p,alfn,dnorm,wk,theta,epsl,epsr,&
 ! Linearization error and locality measure
     lin_error = fo - f + p*t
     nu = MAX((-two*lin_error )/(t*thdnorm)**2 ,zero) + eta
+    nu = MIN(nu, numax)
     alfn = MAX(lin_error + nu/two * (t*thdnorm)**2, zero) ! to prevent numerical instabilities
  
 ! Serious step
@@ -1338,7 +1339,8 @@ SUBROUTINE nm_select_new_point(n,x,g,d,xo,t,fo,f,fold,p,alfn,dnorm,wk,theta,epsl
     USE subpro, ONLY : &
         scsum       ! Sum of a vector and the scaled vector.
     USE initializat, ONLY : &
-        mnma        ! Maximum number of function values used in line search.
+        mnma, &     ! Maximum number of function values used in line search.
+        numax       ! Upper bound for convexification parameter.
  
     IMPLICIT NONE
  
@@ -1440,6 +1442,7 @@ SUBROUTINE nm_select_new_point(n,x,g,d,xo,t,fo,f,fold,p,alfn,dnorm,wk,theta,epsl
 ! Linearization error and locality measure     
     lin_error = fo - f + p*t
     nu = MAX((-two*lin_error )/(t*thdnorm)**2 ,zero) + eta
+    nu = MIN(nu, numax)
     alfn = MAX(lin_error + nu/two * (t*thdnorm)**2, zero) ! to prevent numerical instabilities
  
  
@@ -1457,7 +1460,7 @@ SUBROUTINE nm_select_new_point(n,x,g,d,xo,t,fo,f,fold,p,alfn,dnorm,wk,theta,epsl
 ! Modified gradient
     g = g + nu * theta*t*d
     p = theta*DOT_PRODUCT(g,d)
- 
+    
  
 ! Null step
     iters = 0

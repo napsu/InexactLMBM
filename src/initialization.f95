@@ -31,6 +31,9 @@ MODULE initializat  ! Initialization of parameters and x for InexactLMBM
 
 ! Real parameters (if parameter value <= 0.0 the default value of the parameter will be used).
   REAL(KIND=prec), SAVE :: &
+    numax = 1.0E+40_prec, & ! Upper bound on the convexification parameter (default = 1.0E+40).
+                            ! Note that an excessively small value could prevent the
+                            ! null step condition from being satisfied.
     tolf  = 1.0E-8_prec, &  ! Tolerance for change of function values (default = 1.0E-8).
     tolf2 = 1.0E-6_prec, &  ! Tolerance for change of gradient norms in null steps.
                             !   - If tolf2 < 0 the the parameter and the corresponding termination 
@@ -95,6 +98,7 @@ CONTAINS
     IF (iprint < -1) iprint  = 1               ! Printout specification.
     IF (mit   <= 0) mit      = 10000           ! Maximum number of iterations.
     IF (mfe   <= 0) mfe      = n*mit           ! Maximum number of function evaluations.
+    IF (numax <= zero) numax = 1.0E+40_prec    ! Upper bound for convexification parameter.
     IF (tolf  <= zero) tolf  = 1.0E-08_prec    ! Tolerance for change of function values.
     IF (tolf2 == zero) tolf2 = 1.0E-06_prec    ! Tolerance for change of gradient norms values.
     IF (tolb  == zero) tolb  = -large + small  ! Tolerance for the function value.
